@@ -108,6 +108,49 @@ class SnapshotStore:
         compressed = self._snapshots[compressed_id]
         return compute_group_retentions(baseline['metrics'], compressed['metrics'])
 
+    def get_metric_retentions(
+        self,
+        baseline_id: str,
+        compressed_id: str,
+        metric_key: str,
+    ) -> Dict[str, float]:
+        """Compute retention for a specific sub-metric across all groups.
+
+        For each metric group that contains *metric_key*, compute the
+        retention of that metric.  Groups that lack the key are skipped.
+
+        Args:
+            baseline_id: Snapshot ID of the baseline model.
+            compressed_id: Snapshot ID of the compressed model.
+            metric_key: The sub-metric name (e.g. ``'accuracy'``).
+
+        Returns:
+            Dict mapping group name -> retention percentage.
+        """
+        baseline = self._snapshots[baseline_id]
+        compressed = self._snapshots[compressed_id]
+        b_metrics = baseline['metrics']
+        c_metrics = compressed['metrics']
+
+        retentions: Dict[str, float] = {}
+        for group_name in b_metrics:
+            b_val = b_metrics[group_name].get(metric_key)
+            c_val = c_metrics.get(group_name, {}).get(metric_key)
+            if b_val is None or c_val is None:
+                continue
+            retentions[group_name] = compute_retention(b_val, c_val, metric_key)
+        return retentions
+
+    def get_all_metric_keys(self) -> List[str]:
+        """Return a sorted list of unique sub-metric keys across all groups."""
+        keys: set = set()
+        for snap in self._snapshots.values():
+            for group_data in snap['metrics'].values():
+                for k in group_data:
+                    if k not in _NON_SCORE_KEYS:
+                        keys.add(k)
+        return sorted(keys)
+
     def get_all_deltas(self, baseline_id: str, compressed_id: str) -> Dict[str, Dict[str, float]]:
         baseline = self._snapshots[baseline_id]
         compressed = self._snapshots[compressed_id]

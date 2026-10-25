@@ -1,27 +1,38 @@
 """Radar chart for holistic model comparison."""
 import plotly.graph_objects as go
 from typing import Dict, List, Optional
-from dashboard.styles import COLORS, CHART_LAYOUT, METRIC_GROUP_LABELS, MODEL_COLORS
+from dashboard.styles import COLORS, CHART_LAYOUT, METRIC_GROUP_LABELS, METRIC_LABELS, MODEL_COLORS
+
 
 def create_radar_chart(
     retentions_list: List[Dict[str, float]],
     labels: List[str],
     title: str = 'Capability Retention (%)',
+    axis_labels: Optional[Dict[str, str]] = None,
 ) -> go.Figure:
     """Create a radar chart comparing retention across metric groups.
     
     Args:
-        retentions_list: List of dicts, each mapping group_name -> retention_pct.
+        retentions_list: List of dicts, each mapping category -> retention_pct.
             First entry is typically the baseline (always 100%).
         labels: Display labels for each model trace.
         title: Chart title.
+        axis_labels: Optional mapping from category key -> display label.
+            When None, uses METRIC_GROUP_LABELS or METRIC_LABELS fallback.
     
     Returns:
         A plotly Figure.
     """
-    # Define the axes order
-    categories = list(METRIC_GROUP_LABELS.keys())
-    display_names = [METRIC_GROUP_LABELS[c] for c in categories]
+    # Define the axes order from the keys in the first retentions dict
+    categories = list(retentions_list[0].keys()) if retentions_list else []
+
+    if axis_labels is not None:
+        display_names = [axis_labels.get(c, c) for c in categories]
+    else:
+        display_names = [
+            METRIC_GROUP_LABELS.get(c, METRIC_LABELS.get(c, c))
+            for c in categories
+        ]
     
     fig = go.Figure()
     

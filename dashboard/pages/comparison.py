@@ -5,7 +5,11 @@ from dashboard.data_bridge import store
 from dashboard.components.efficiency import create_efficiency_panel
 from dashboard.components.radar import create_radar_chart
 from dashboard.components.bar_charts import create_group_comparison_bars
-from dashboard.styles import METRIC_GROUP_LABELS, COLORS
+from dashboard.styles import METRIC_GROUP_LABELS, METRIC_LABELS, COLORS
+
+
+# Value used to represent the "Primary Metrics" option in the radar dropdown.
+_PRIMARY_SENTINEL = '__primary__'
 
 
 def layout():
@@ -29,6 +33,17 @@ def layout():
         {'label': v, 'value': k}
         for k, v in METRIC_GROUP_LABELS.items()
     ]
+
+    # Build radar metric dropdown options
+    radar_metric_options = [
+        {'label': 'Primary Metrics (default)', 'value': _PRIMARY_SENTINEL},
+    ]
+    all_keys = store.get_all_metric_keys()
+    for key in all_keys:
+        radar_metric_options.append({
+            'label': METRIC_LABELS.get(key, key),
+            'value': key,
+        })
 
     controls = dbc.Row([
         dbc.Col([
@@ -56,6 +71,18 @@ def layout():
     return dbc.Container([
         controls,
         dbc.Row([
+            dbc.Col([
+                html.Label("Radar Metric", className="text-white mb-1"),
+                dcc.Dropdown(
+                    id='compare-radar-metric-dropdown',
+                    options=radar_metric_options,
+                    value=_PRIMARY_SENTINEL,
+                    clearable=False,
+                    className="text-dark",
+                ),
+            ], md=4),
+        ], className="mb-3"),
+        dbc.Row([
             dbc.Col(id='compare-radar-container', lg=6, md=12, className="mb-4"),
             dbc.Col(id='compare-efficiency-container', lg=6, md=12, className="mb-4"),
         ]),
@@ -82,8 +109,9 @@ def layout():
     Input('compare-baseline-dropdown', 'value'),
     Input('compare-compressed-dropdown', 'value'),
     Input('compare-group-dropdown', 'value'),
+    Input('compare-radar-metric-dropdown', 'value'),
 )
-def update_compare_charts(baseline_id, compressed_id, group_id):
+def update_compare_charts(baseline_id, compressed_id, group_id, radar_metric):
     if not baseline_id or not compressed_id:
         return html.Div(), html.Div(), html.Div()
 
@@ -97,13 +125,22 @@ def update_compare_charts(baseline_id, compressed_id, group_id):
     efficiency_panel = create_efficiency_panel(baseline_snap, compressed_snap)
 
     # --- Radar chart ---
-    rets = store.get_retentions(baseline_id, compressed_id)
+    if radar_metric == _PRIMARY_SENTINEL:
+        # Use the existing primary-metric retentions (one per group)
+        rets = store.get_retentions(baseline_id, compressed_id)
+        radar_title = "Capability Retention"
+    else:
+        # Use the selected sub-metric across all groups that contain it
+        rets = store.get_metric_retentions(baseline_id, compressed_id, radar_metric)
+        metric_display = METRIC_LABELS.get(radar_metric, radar_metric)
+        radar_title = f"Retention — {metric_display}"
+
     baseline_rets = {k: 100.0 for k in rets}  # Baseline is always 100%
     retentions_list = [baseline_rets, rets]
     labels = [baseline_snap['label'], compressed_snap['label']]
 
     radar_fig = create_radar_chart(
-        retentions_list, labels, title="Capability Retention"
+        retentions_list, labels, title=radar_title,
     )
     radar_chart = dcc.Graph(figure=radar_fig, config={'responsive': True})
 
