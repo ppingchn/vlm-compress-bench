@@ -24,7 +24,7 @@ from benchmarker.normalization import (
     PRIMARY_METRICS,
     INVERTED_METRICS,
 )
-from benchmarker.schema import validate_snapshot
+from benchmarker.schema import validate_snapshot, create_empty_snapshot
 
 # Default directories
 BASELINES_DIR = _PROJECT_ROOT / 'baselines'
@@ -97,6 +97,60 @@ class SnapshotStore:
             for s in self._snapshots.values()
             if not s['model_info'].get('is_baseline')
         ]
+
+    def get_model_options(self) -> List[dict]:
+        """Return dropdown options for all snapshots, baselines first, with role tags."""
+        ordered = sorted(
+            self._snapshots.values(),
+            key=lambda s: (0 if s['model_info'].get('is_baseline') else 1, s.get('label', '')),
+        )
+        return [
+            {
+                'label': f"{s['label']} [{'Baseline' if s['model_info'].get('is_baseline') else 'Compressed'}]",
+                'value': s['snapshot_id'],
+            }
+            for s in ordered
+        ]
+
+    def get_available_metric_groups(self, snapshot_ids: Optional[List[str]] = None) -> List[str]:
+        """Return ordered list of metric group keys across the given (or all) snapshots.
+
+        Preserves PRIMARY_METRICS order first, then appends any additional custom
+        groups sorted alphabetically.
+        """
+        if snapshot_ids:
+            snaps = [self._snapshots[sid] for sid in snapshot_ids if sid in self._snapshots]
+        else:
+            snaps = list(self._snapshots.values())
+
+        if not snaps:
+            return list(PRIMARY_METRICS.keys())
+
+        if snapshot_ids and len(snaps) > 1:
+            # Intersection when comparing specific models
+            common = set(snaps[0].get('metrics', {}).keys())
+            for s in snaps[1:]:
+                common &= set(s.get('metrics', {}).keys())
+            found = common
+        else:
+            found = set()
+            for s in snaps:
+                found.update(s.get('metrics', {}).keys())
+
+        ordered = [g for g in PRIMARY_METRICS if g in found]
+        extras = sorted(g for g in found if g not in PRIMARY_METRICS)
+        return ordered + extras
+
+    def get_sample_snapshot_template(self) -> dict:
+        """Return a valid sample snapshot JSON template for user downloads."""
+        tpl = create_empty_snapshot()
+        tpl['label'] = 'My-Model-INT4 (Example)'
+        tpl['notes'] = 'Replace these placeholder values with your evaluation results.'
+        tpl['model_info']['model_name'] = 'My-VLM-7B'
+        tpl['model_info']['precision'] = 'int4'
+        tpl['model_info']['compression_method'] = 'AWQ'
+        tpl['model_info']['is_baseline'] = False
+        return tpl
 
     def compare(self, baseline_id: str, compressed_id: str) -> dict:
         baseline = self._snapshots[baseline_id]
