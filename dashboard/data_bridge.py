@@ -24,7 +24,7 @@ from benchmarker.normalization import (
     PRIMARY_METRICS,
     INVERTED_METRICS,
 )
-from benchmarker.schema import validate_snapshot
+from benchmarker.schema import validate_snapshot, create_empty_snapshot
 
 # Default directories
 BASELINES_DIR = _PROJECT_ROOT / 'baselines'
@@ -98,6 +98,60 @@ class SnapshotStore:
             if not s['model_info'].get('is_baseline')
         ]
 
+    def get_model_options(self) -> List[dict]:
+        """Return dropdown options for all snapshots, baselines first, with role tags."""
+        ordered = sorted(
+            self._snapshots.values(),
+            key=lambda s: (0 if s['model_info'].get('is_baseline') else 1, s.get('label', '')),
+        )
+        return [
+            {
+                'label': f"{s['label']} [{'Baseline' if s['model_info'].get('is_baseline') else 'Compressed'}]",
+                'value': s['snapshot_id'],
+            }
+            for s in ordered
+        ]
+
+    def get_available_metric_groups(self, snapshot_ids: Optional[List[str]] = None) -> List[str]:
+        """Return ordered list of metric group keys across the given (or all) snapshots.
+
+        Preserves PRIMARY_METRICS order first, then appends any additional custom
+        groups sorted alphabetically.
+        """
+        if snapshot_ids:
+            snaps = [self._snapshots[sid] for sid in snapshot_ids if sid in self._snapshots]
+        else:
+            snaps = list(self._snapshots.values())
+
+        if not snaps:
+            return list(PRIMARY_METRICS.keys())
+
+        if snapshot_ids and len(snaps) > 1:
+            # Intersection when comparing specific models
+            common = set(snaps[0].get('metrics', {}).keys())
+            for s in snaps[1:]:
+                common &= set(s.get('metrics', {}).keys())
+            found = common
+        else:
+            found = set()
+            for s in snaps:
+                found.update(s.get('metrics', {}).keys())
+
+        ordered = [g for g in PRIMARY_METRICS if g in found]
+        extras = sorted(g for g in found if g not in PRIMARY_METRICS)
+        return ordered + extras
+
+    def get_sample_snapshot_template(self) -> dict:
+        """Return a valid sample snapshot JSON template for user downloads."""
+        tpl = create_empty_snapshot()
+        tpl['label'] = 'My-Model-INT4 (Example)'
+        tpl['notes'] = 'Replace these placeholder values with your evaluation results.'
+        tpl['model_info']['model_name'] = 'My-VLM-7B'
+        tpl['model_info']['precision'] = 'int4'
+        tpl['model_info']['compression_method'] = 'AWQ'
+        tpl['model_info']['is_baseline'] = False
+        return tpl
+
     def compare(self, baseline_id: str, compressed_id: str) -> dict:
         baseline = self._snapshots[baseline_id]
         compressed = self._snapshots[compressed_id]
@@ -107,6 +161,49 @@ class SnapshotStore:
         baseline = self._snapshots[baseline_id]
         compressed = self._snapshots[compressed_id]
         return compute_group_retentions(baseline['metrics'], compressed['metrics'])
+
+    def get_metric_retentions(
+        self,
+        baseline_id: str,
+        compressed_id: str,
+        metric_key: str,
+    ) -> Dict[str, float]:
+        """Compute retention for a specific sub-metric across all groups.
+
+        For each metric group that contains *metric_key*, compute the
+        retention of that metric.  Groups that lack the key are skipped.
+
+        Args:
+            baseline_id: Snapshot ID of the baseline model.
+            compressed_id: Snapshot ID of the compressed model.
+            metric_key: The sub-metric name (e.g. ``'accuracy'``).
+
+        Returns:
+            Dict mapping group name -> retention percentage.
+        """
+        baseline = self._snapshots[baseline_id]
+        compressed = self._snapshots[compressed_id]
+        b_metrics = baseline['metrics']
+        c_metrics = compressed['metrics']
+
+        retentions: Dict[str, float] = {}
+        for group_name in b_metrics:
+            b_val = b_metrics[group_name].get(metric_key)
+            c_val = c_metrics.get(group_name, {}).get(metric_key)
+            if b_val is None or c_val is None:
+                continue
+            retentions[group_name] = compute_retention(b_val, c_val, metric_key)
+        return retentions
+
+    def get_all_metric_keys(self) -> List[str]:
+        """Return a sorted list of unique sub-metric keys across all groups."""
+        keys: set = set()
+        for snap in self._snapshots.values():
+            for group_data in snap['metrics'].values():
+                for k in group_data:
+                    if k not in _NON_SCORE_KEYS:
+                        keys.add(k)
+        return sorted(keys)
 
     def get_all_deltas(self, baseline_id: str, compressed_id: str) -> Dict[str, Dict[str, float]]:
         baseline = self._snapshots[baseline_id]

@@ -200,6 +200,22 @@ def compute_group_retentions(
 
         retentions[group_name] = compute_retention(b_val, c_val, primary_key)
 
+    # Support additional custom metric groups beyond the default PRIMARY_METRICS
+    for group_name, b_group in baseline_metrics.items():
+        if group_name in retentions or not isinstance(b_group, dict):
+            continue
+        c_group = compressed_metrics.get(group_name)
+        if not isinstance(c_group, dict):
+            continue
+        for key, b_val in b_group.items():
+            if key in _NON_SCORE_KEYS or isinstance(b_val, bool) or not isinstance(b_val, (int, float)):
+                continue
+            c_val = c_group.get(key)
+            if c_val is None or isinstance(c_val, bool) or not isinstance(c_val, (int, float)):
+                continue
+            retentions[group_name] = compute_retention(b_val, c_val, key)
+            break
+
     return retentions
 
 

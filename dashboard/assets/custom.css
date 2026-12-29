@@ -1,0 +1,298 @@
+/* VLM-Compress-Bench — Dark Theme Polish */
+
+body {
+    background-color: #0f1117;
+    color: #e8eaed;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Navbar active link accent */
+.navbar .nav-link {
+    color: #9aa0a6 !important;
+    font-weight: 500;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 8px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    margin-left: 0.15rem;
+    margin-right: 0.15rem;
+}
+
+.navbar .nav-link:hover {
+    color: #e8eaed !important;
+    background-color: rgba(138, 180, 248, 0.08);
+}
+
+.navbar .nav-link.active {
+    color: #8ab4f8 !important;
+    background-color: rgba(138, 180, 248, 0.14);
+}
+
+/* Card transitions */
+.vlm-card {
+    background-color: #1a1d26;
+    border: 1px solid #2d3140;
+    border-radius: 12px;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.vlm-card-interactive:hover {
+    border-color: #8ab4f8;
+    transform: translateY(-2px);
+}
+
+/* Guided Upload Zone */
+.vlm-upload-zone {
+    border: 2px dashed #3d4357;
+    border-radius: 12px;
+    background-color: #141720;
+    padding: 2.25rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.vlm-upload-zone:hover {
+    border-color: #8ab4f8;
+    background-color: rgba(138, 180, 248, 0.06);
+}
+
+/* Schema code block */
+.vlm-schema-pre {
+    background-color: #0f1117;
+    border: 1px solid #2d3140;
+    border-radius: 8px;
+    color: #c9d1d9;
+    padding: 1rem;
+    font-size: 0.82rem;
+    max-height: 360px;
+    overflow: auto;
+    margin-bottom: 0;
+}
+
+/* Dash 4 dcc.Dropdown dark theme */
+.dash-dropdown,
+.dash-dropdown-wrapper {
+    color: #e8eaed !important;
+}
+
+.dash-dropdown .dash-dropdown-trigger,
+.dash-dropdown-trigger {
+    background-color: #141720 !important;
+    border-color: #2d3140 !important;
+    color: #e8eaed !important;
+    border-radius: 8px !important;
+}
+
+.dash-dropdown-trigger:hover {
+    border-color: #8ab4f8 !important;
+}
+
+.dash-dropdown-content,
+.dash-dropdown-options,
+.dash-dropdown-search-container {
+    background-color: #1a1d26 !important;
+    border-color: #2d3140 !important;
+    color: #e8eaed !important;
+}
+
+.dash-dropdown-option {
+    color: #e8eaed !important;
+    padding: 8px 12px !important;
+    margin: 2px 4px !important;
+    border-radius: 6px !important;
+}
+
+.dash-dropdown-option:hover,
+.dash-dropdown-option[data-highlighted="true"] {
+    background-color: rgba(138, 180, 248, 0.16) !important;
+    color: #ffffff !important;
+}
+
+.dash-dropdown-search {
+    background-color: #141720 !important;
+    color: #e8eaed !important;
+    border-color: #2d3140 !important;
+}
+
+.dash-dropdown-actions {
+    background-color: #141720 !important;
+    border-top: 1px solid #2d3140 !important;
+    border-bottom: 1px solid #2d3140 !important;
+    padding: 8px 12px !important;
+    gap: 16px !important;
+}
+
+.dash-dropdown-action-button {
+    color: #8ab4f8 !important;
+    font-weight: 600 !important;
+}
+
+.dash-dropdown-action-button:hover,
+.dash-dropdown-action-button:focus {
+    color: #ffffff !important;
+    text-decoration: underline !important;
+}
+
+.dash-dropdown-value {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.dash-dropdown-value-item {
+    background-color: rgba(138, 180, 248, 0.18) !important;
+    color: #e8eaed !important;
+    border: 1px solid rgba(138, 180, 248, 0.35) !important;
+    border-radius: 6px !important;
+    padding: 2px 8px !important;
+    margin: 2px 2px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+.dash-dropdown-value-item:not(:first-child)::before {
+    content: '' !important;
+    display: none !important;
+}
+
+.dash-dropdown-clear,
+.dash-dropdown-trigger-icon,
+.dash-dropdown-search-icon {
+    color: #9aa0a6 !important;
+}
+
+.dash-dropdown-clear:hover,
+.dash-dropdown-trigger-icon:hover {
+    color: #e8eaed !important;
+}
+
+.dash-dropdown-value-count {
+    color: #e8eaed !important;
+}
+
+.dash-dropdown-placeholder {
+    color: #7c8391 !important;
+}
+
+/* Legacy React-Select dcc.Dropdown selectors (fallback) */
+.Select-control {
+    background-color: #141720 !important;
+    border: 1px solid #2d3140 !important;
+    border-radius: 8px !important;
+    color: #e8eaed !important;
+}
+
+.Select-control:hover {
+    border-color: #8ab4f8 !important;
+}
+
+.Select-menu-outer {
+    background-color: #1a1d26 !important;
+    border: 1px solid #2d3140 !important;
+    border-radius: 8px !important;
+    margin-top: 4px;
+}
+
+.Select-option {
+    background-color: #1a1d26 !important;
+    color: #e8eaed !important;
+}
+
+.Select-option.is-focused {
+    background-color: rgba(138, 180, 248, 0.16) !important;
+    color: #ffffff !important;
+}
+
+.Select-option.is-selected {
+    background-color: rgba(138, 180, 248, 0.28) !important;
+    color: #ffffff !important;
+}
+
+.Select-value-label {
+    color: #e8eaed !important;
+}
+
+.Select-input > input {
+    color: #e8eaed !important;
+}
+
+.Select--multi .Select-value {
+    background-color: rgba(138, 180, 248, 0.18) !important;
+    border: 1px solid rgba(138, 180, 248, 0.35) !important;
+    color: #e8eaed !important;
+    border-radius: 6px !important;
+}
+
+.Select--multi .Select-value-icon {
+    border-right-color: rgba(138, 180, 248, 0.35) !important;
+}
+
+.Select--multi .Select-value-icon:hover {
+    background-color: rgba(242, 139, 130, 0.25) !important;
+    color: #f28b82 !important;
+}
+
+.Select-placeholder {
+    color: #7c8391 !important;
+}
+
+/* Snapshot table */
+.vlm-table th {
+    color: #9aa0a6;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    border-bottom: 1px solid #2d3140 !important;
+}
+
+.vlm-table td {
+    vertical-align: middle;
+    border-color: #252936 !important;
+}
+
+/* Subtle section header */
+.vlm-page-subtitle {
+    color: #9aa0a6;
+    font-size: 0.95rem;
+    margin-bottom: 0;
+}
+
+/* Visualization card header */
+.vlm-chart-header {
+    border-bottom: 1px solid #2d3140;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.1rem;
+}
+
+.vlm-chart-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #f1f3f4;
+    letter-spacing: -0.01em;
+}
+
+/* Swap button */
+.vlm-swap-btn {
+    border-color: #2d3140 !important;
+    background-color: #141720 !important;
+    color: #8ab4f8 !important;
+    border-radius: 8px !important;
+}
+
+.vlm-swap-btn:hover {
+    background-color: rgba(138, 180, 248, 0.12) !important;
+    border-color: #8ab4f8 !important;
+}
+
+/* Control bar label */
+.vlm-control-label {
+    color: #9aa0a6;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    display: block;
+}
